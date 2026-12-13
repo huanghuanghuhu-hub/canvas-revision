@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172636"><title>Canvas 复习助手</title><link rel="stylesheet" href="flow-v9.css"><script src="config.js" defer></script><script src="canvas-flow-v9.js" defer></script><script src="flow-engine.js" defer></script><script src="flow-planner-v9.js" defer></script></head>
+<body>
+<main class="shell">
+<div id="backBar" hidden><button type="button" class="quiet" id="stepBack"></button></div>
+<header class="remHeader"><div><p class="step-label">Canvas 复习助手</p><h1><a id="homeChecklist" href="#planner">我的复习清单</a></h1></div><a class="remLink" href="#catalogue" id="openCanvasTools">Canvas 资料</a></header>
+<section class="panel planner" id="planner" aria-label="复习清单" hidden>
+<div id="planSetup">
+<div class="setupBlock" id="planImportStep">
+<p class="step-label">第 1 步</p><h2>选资料</h2><p>选一个课程文件夹。网页会按原文件名分组，不上传、不改名。</p>
+<div class="actions"><button id="pickPlanFolder" class="solid">选择课程文件夹</button><details class="otherMethods"><summary>其他导入方式</summary><div class="actions"><button id="pickPlanFiles">多选文件</button><button id="planUseCatalog">用 Canvas 目录</button><select id="planCourse" aria-label="排程课程" hidden></select></div></details>
+<input type="file" id="planFolder" webkitdirectory multiple hidden><input type="file" id="planFiles" multiple hidden></div>
+</div>
+<div id="planOptions" hidden>
+<p class="step-label">第 3 步</p><div class="shead"><h2 id="timeTitle" tabindex="-1">选时间</h2><button id="planSwap" class="quiet">换资料</button></div>
+<div class="planSettings"><label>开始日期<input id="planStart" type="date"></label><label>考试日期<input id="planExam" type="date"></label><label>每天最多<select id="planMinutes"><option value="60">1 小时</option><option value="90">1 小时 30 分钟</option><option value="120">2 小时</option><option value="180">3 小时</option><option value="200" selected>3 小时 20 分钟</option><option value="240">4 小时</option></select></label></div>
+<details class="planExtra"><summary>自定义休息日和复习范围</summary><label class="planRest">休息日期（选填）<input id="planRest" type="text" placeholder="例：2027-01-01，多个日期用逗号隔开"></label><div id="planGroups"></div></details>
+<div id="examRows" class="planExams"></div><p class="sub" id="autoPlanNote" aria-live="polite">日期填好后，清单会自动更新。</p><div class="actions"><button class="solid" id="showPlan" disabled>看我的清单</button><button id="generatePlan" hidden>生成清单</button></div>
+</div>
+<p id="planSource" class="sub" role="status">还没选资料。</p>
+<p id="planCoverage" class="sub"></p>
+</div>
+<div id="planBoard" hidden>
+<div class="shead listHead"><div><p class="step-label">第 3 步 · 按清单复习</p><h2 id="planListTitle">今天</h2></div><button class="quiet" id="planEdit">调整计划</button></div>
+<div class="viewTabs" role="group" aria-label="显示哪些任务"><button id="viewToday" aria-pressed="true">今天</button><button id="viewAll" aria-pressed="false">全部待办</button><button id="viewDone" aria-pressed="false">已完成</button></div>
+<p id="planCount" class="sub" aria-live="polite"></p>
+<div id="planDays"></div>
+<div class="actions"><button class="quiet" id="savePlanCopy" disabled>导出计划</button></div>
+</div>
+<p id="planOutcome" class="status" role="status" hidden></p>
+</section>
+<section id="canvasTools" class="flowTools" aria-label="设置复习">
+<nav class="flowSteps" aria-label="复习设置进度"><span id="stepLogin" aria-current="step">1 登录</span><span id="stepSelect">2 勾选资料</span><span id="stepTime">3 选时间</span></nav>
+<section class="panel flowPanel" id="flowLogin">
+<div class="shead"><h2 id="loginTitle" tabindex="-1">登录 Canvas</h2><button class="quiet" id="backToPlan" hidden>返回清单</button></div>
+<p id="loginHint">用学校账号登录。回到这个页面后，会尝试读取你的课程目录。</p>
+<div class="actions"><a id="canvasLogin" class="button solid" href="https://canvas.manchester.ac.uk/" target="_blank" rel="noopener noreferrer">登录 Canvas</a><button class="quiet" id="sync">已登录，读取资料</button><button class="quiet" id="resumeMaterials" hidden>继续勾选已读资料</button></div>
+<p id="status" class="flowStatus" role="status"></p>
+</section>
+<section class="panel flowPanel" id="catalogue" hidden>
+<div class="shead"><div><h2 id="catalogueTitle" tabindex="-1">勾选复习资料</h2><div id="stats" class="sub" aria-live="polite"></div><p class="sub" id="catalogueNote" hidden></p></div></div>
+<div class="filters flowFilters"><label>课程<select id="course"></select></label><label>搜索<input id="search" type="search" placeholder="搜索标题或周次"></label></div>
+<div class="actions flowSelect"><button class="quiet" id="select">全选当前列表</button><button class="quiet" id="clear">清空勾选</button></div>
+<input id="only" type="checkbox" checked hidden>
+<div id="list" class="flowList"></div>
+<div class="flowNext"><button class="solid" id="planSelected" disabled>下一步：选时间</button></div>
+</section>
+<details class="remTools" id="flowAdvanced"><summary>连接器和其他方式</summary>
+<p class="sub">首次在电脑上使用时需要 Chrome / Edge 连接器。手机或 iPad 可以用已有目录或本地文件。</p>
+<div class="actions"><a class="button" href="Canvas-Desktop-Bridge.zip" download>下载连接器</a><button id="flowLocal">用本地文件</button><button id="confirm" disabled>下载或保存所选资料</button><button id="export">导出目录</button><button id="import">导入目录</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+<details><summary>连接器安装步骤</summary><p>解压 ZIP。Chrome 打开 <code>chrome://extensions</code>（Edge 用 <code>edge://extensions</code>），开启开发人员模式，选「加载已解压的扩展」并定位到含 <code>manifest.json</code> 的文件夹。</p></details>
+</details>
+</section>
+<footer>非校方网站。学校登录只发生在 Canvas。资料目录和导入的文件保存在当前浏览器；请勿在公用设备保存课程文件。</footer>
+</main>
+<dialog id="review"><h2>确认保存</h2><p id="summary"></p><ul id="selection"></ul><p class="sub">Canvas 附件下载到电脑；阅读清单和外部 PDF 只收藏原链接，不会下载正文。下载后可在对应资料下添加为站内离线副本。</p><div class="actions"><button id="cancel">取消</button><button id="download" class="solid">确认保存</button></div></dialog>
+<dialog id="viewer"><div class="shead"><h2 id="viewTitle">资料</h2><button id="closeViewer">关闭</button></div><div id="viewBody"></div></dialog>
+</body></html>
