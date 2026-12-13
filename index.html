@@ -42,6 +42,7 @@
 </details></div></div>
 
 <div class="actions"><a id="canvasLogin" class="button" href="https://canvas.manchester.ac.uk/" target="_blank" rel="noopener noreferrer">登录 Canvas</a><button class="solid" id="sync" type="button" aria-describedby="status">已登录，读取资料</button><button class="quiet" id="resumeMaterials" hidden>继续勾选已读资料</button></div>
+<div id="scanProgress" class="flowStatus" hidden><p role="status" aria-live="polite" id="scanAnnouncement"></p><progress aria-label="Canvas 资料读取中" style="width:min(100%,15rem)"></progress></div>
 <p id="status" class="flowStatus" role="status"></p>
 </section>
 <section class="panel flowPanel" id="catalogue" hidden>
@@ -95,6 +96,36 @@ document.addEventListener('DOMContentLoaded', () => {
  document.addEventListener('visibilitychange', checkConnector);
  new MutationObserver(checkConnector).observe(normalFlow, {attributes:true, attributeFilter:['hidden']});
  void checkConnector();
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+ const read = document.getElementById('sync');
+ const login = document.getElementById('canvasLogin');
+ const step = document.getElementById('flowLogin');
+ const progress = document.getElementById('scanProgress');
+ const announcement = document.getElementById('scanAnnouncement');
+ const status = document.getElementById('status');
+ const normalLabel = read.textContent;
+ let wasScanning = false;
+ function displayScan() {
+  const scanning = read.disabled && !step.hidden;
+  if (scanning === wasScanning) return;
+  wasScanning = scanning;
+  read.textContent = scanning ? '正在读取…' : normalLabel;
+  progress.hidden = !scanning;
+  announcement.textContent = scanning ? '正在读取 Canvas 资料，通常需要 1–2 分钟。请保持页面打开，完成后会自动进入资料列表。' : '';
+  status.hidden = scanning;
+  if (scanning) login.setAttribute('aria-disabled', 'true');
+  else login.removeAttribute('aria-disabled');
+ }
+ login.addEventListener('click', (event) => {
+  if (read.disabled && !step.hidden) { event.preventDefault(); event.stopImmediatePropagation(); }
+ }, true);
+ const observer = new MutationObserver(displayScan);
+ observer.observe(read, {attributes:true, attributeFilter:['disabled']});
+ observer.observe(step, {attributes:true, attributeFilter:['hidden']});
+ displayScan();
 });
 </script>
 </body></html>
