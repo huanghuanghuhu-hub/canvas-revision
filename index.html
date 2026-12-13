@@ -32,7 +32,7 @@
 <nav class="flowSteps" aria-label="复习设置进度"><span id="stepLogin" aria-current="step">1 登录</span><span id="stepSelect">2 勾选资料</span><span id="stepTime">3 选时间</span></nav>
 <section class="panel flowPanel" id="flowLogin">
 <div class="shead"><h2 id="loginTitle" tabindex="-1">登录 Canvas</h2><button class="quiet" id="backToPlan" hidden>返回清单</button></div>
-<p id="loginHint">用学校账号登录。回到这个页面后，会尝试读取你的课程目录。</p>
+<p id="loginHint">先用学校账号登录 Canvas，再回到这里点「已登录，读取资料」。</p>
 <div id="bridgeSetup" class="planExtra" hidden>
 <p id="bridgeState" role="status" aria-live="polite">正在检测连接器…</p>
 <div id="bridgeInstall" hidden>
@@ -41,7 +41,7 @@
 <ol><li>下载 ZIP 后先解压。</li><li>在电脑 Chrome 打开 <code>chrome://extensions</code>，Edge 打开 <code>edge://extensions</code>。</li><li>开启「开发者模式」，点「加载已解压的扩展」，选择含 <code>manifest.json</code> 的文件夹，然后回到本页。仍未识别，请刷新本页。</li></ol>
 </details></div></div>
 
-<div class="actions"><a id="canvasLogin" class="button solid" href="https://canvas.manchester.ac.uk/" target="_blank" rel="noopener noreferrer">登录 Canvas</a><button class="quiet" id="sync">已登录，读取资料</button><button class="quiet" id="resumeMaterials" hidden>继续勾选已读资料</button></div>
+<div class="actions"><a id="canvasLogin" class="button" href="https://canvas.manchester.ac.uk/" target="_blank" rel="noopener noreferrer">登录 Canvas</a><button class="solid" id="sync" type="button" aria-describedby="status">已登录，读取资料</button><button class="quiet" id="resumeMaterials" hidden>继续勾选已读资料</button></div>
 <p id="status" class="flowStatus" role="status"></p>
 </section>
 <section class="panel flowPanel" id="catalogue" hidden>
@@ -83,11 +83,14 @@ document.addEventListener('DOMContentLoaded', () => {
    panel.dataset.state = 'connected';
    install.hidden = true;
   } catch {
-   status.textContent = '还未检测到连接器。自动读取 Canvas 资料需在电脑上安装一次。';
+   status.textContent = '未连上 GitHub Pages 版连接器。即使已经登录 Canvas，也要在同一个 Chrome 或 Edge 里加载新版连接器。';
    panel.dataset.state = 'not-connected';
    install.hidden = false;
   } finally { clearTimeout(timer); pending = false; }
  }
+ document.getElementById('sync').addEventListener('click', () => {
+  if (panel.dataset.state === 'not-connected') document.getElementById('bridgeSteps').open = true;
+ });
  window.addEventListener('focus', checkConnector);
  document.addEventListener('visibilitychange', checkConnector);
  new MutationObserver(checkConnector).observe(normalFlow, {attributes:true, attributeFilter:['hidden']});
